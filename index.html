@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>ReCircuit: AI-Powered E-Waste Identification, Routing &amp; Recycling Platform</title>
+<meta name="claude:search" content="Interactive prototype of ReCircuit, an e-waste identification and recycling platform. Pick a device, run a simulated AI scan, and get hazard alerts, a recycling credit in rupees, a nearby authorized recycler and a pickup ID. Includes a smart bin monitor, a system workflow diagram and an environmental impact summary.">
+<style>
+:root{--bg:#f6f7f5;--card:#fff;--line:#d9ded9;--ink:#1c2733;--mute:#5b6773;--navy:#14284b;--green:#1f5d3a;--greenbg:#e8f1eb;--warn:#a4381f;--warnbg:#fbece8;--amber:#8a5a00;--amberbg:#fcf3dc}
+*{box-sizing:border-box}
+html{color-scheme:light}body{margin:0;padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:calc(18px + env(safe-area-inset-top,0px)) 24px 0}
+header h1{margin:0;font-size:20px;font-weight:600}
+header p{margin:2px 0 14px;color:#b9c4d6;font-size:13px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:transparent;border:0;color:#b9c4d6;padding:10px 16px;font:inherit;cursor:pointer;border-bottom:3px solid transparent}
+nav button:hover{color:#fff}
+nav button[aria-selected=true]{color:#fff;border-bottom-color:#7fc59a;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible,.preset:focus-visible{outline:2px solid #2a7fd4;outline-offset:2px}
+main{max-width:1180px;margin:0 auto;padding:22px 20px 48px}
+.tab{display:none}.tab.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:18px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px;margin-bottom:18px}
+.card h2{margin:0 0 4px;font-size:17px;color:var(--navy)}
+.card h3{margin:16px 0 6px;font-size:14px;color:var(--navy)}
+.sub{color:var(--mute);font-size:13px;margin:0 0 12px}
+.presets{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(max-width:560px){.presets{grid-template-columns:1fr}}
+.preset{border:1px solid var(--line);border-radius:6px;padding:10px 12px;cursor:pointer;background:#fff;display:flex;gap:10px;align-items:flex-start;text-align:left;font:inherit;color:inherit}
+.preset:hover{border-color:var(--green)}
+.preset[aria-pressed=true]{border-color:var(--green);background:var(--greenbg);box-shadow:inset 3px 0 0 var(--green)}
+.preset svg{flex:none;width:34px;height:34px;stroke:var(--navy);fill:none;stroke-width:1.6}
+.preset b{display:block;font-size:14px}.preset span{font-size:12px;color:var(--mute)}
+.row{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px}
+.row label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.row>div{flex:1;min-width:200px}
+select,input[type=file]{width:100%;padding:8px;border:1px solid var(--line);border-radius:4px;font:inherit;background:#fff}
+.btn{background:var(--green);color:#fff;border:0;border-radius:4px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{background:#184b2e}.btn:disabled{background:#9aa9a0;cursor:not-allowed}
+.btn.alt{background:var(--navy)}.btn.alt:hover{background:#0d1c36}
+.preview{margin-top:12px;display:none;align-items:center;gap:12px;font-size:13px;color:var(--mute)}
+.preview img{width:64px;height:64px;object-fit:cover;border:1px solid var(--line);border-radius:4px}
+.scan{display:none}
+.scanbox{position:relative;height:120px;border:1px solid var(--line);border-radius:4px;background:#eef1ee;overflow:hidden;margin-bottom:12px}
+.scanbox i{position:absolute;left:0;right:0;height:3px;background:var(--green);animation:sweep 1.4s linear infinite}
+.scanbox span{position:absolute;left:12px;top:10px;font-size:12px;color:var(--mute)}
+@keyframes sweep{0%{top:0}100%{top:117px}}
+.stage{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #edf0ed;font-size:14px;color:var(--mute)}
+.stage .dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);flex:none}
+.stage.run{color:var(--ink)}.stage.run .dot{border-color:var(--green);border-top-color:transparent;animation:spin .7s linear infinite}
+.stage.done{color:var(--ink)}.stage.done .dot{background:var(--green);border-color:var(--green)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.out{display:none}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:560px){.kpis{grid-template-columns:1fr}}
+.kpi{border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.kpi small{color:var(--mute);display:block;font-size:12px}.kpi strong{font-size:19px;color:var(--navy)}
+.bar{height:6px;background:#e5e9e5;border-radius:3px;margin-top:6px;overflow:hidden}.bar div{height:100%;background:var(--green)}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;margin:0 6px 6px 0;border:1px solid}
+.b-red{background:var(--warnbg);color:var(--warn);border-color:#e5b5a8}
+.b-amb{background:var(--amberbg);color:var(--amber);border-color:#e6cf93}
+.b-grn{background:var(--greenbg);color:var(--green);border-color:#b4d3bf}
+.b-blu{background:#e9eef7;color:var(--navy);border-color:#bccae2}
+.alert{border-left:4px solid var(--warn);background:var(--warnbg);padding:10px 14px;border-radius:0 4px 4px 0;margin-top:8px}
+.alert.ok{border-color:var(--green);background:var(--greenbg)}
+.alert ul{margin:6px 0 0;padding-left:18px}
+.decision{border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:7px 8px;border-bottom:1px solid #edf0ed;text-align:left}
+th{color:var(--mute);font-weight:600;font-size:13px}td.r,th.r{text-align:right}
+.epr{display:none;margin-top:12px;border:1px dashed var(--green);background:var(--greenbg);border-radius:6px;padding:12px 14px}
+.epr code{font:600 15px Consolas,"Courier New",monospace;color:var(--navy)}
+.bin{border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin-bottom:10px}
+.bin.hot{border-color:var(--warn);background:#fffaf8}
+.bin .top{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.bin .meta{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:6px;flex-wrap:wrap;gap:4px}
+.bin .bar{position:relative;height:9px}.bin .bar div{background:var(--green);transition:width .6s}
+.bin.hot .bar div{background:var(--warn)}
+.bin .bar:after{content:"";position:absolute;left:80%;top:-2px;bottom:-2px;width:2px;background:var(--navy)}
+.route{font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.flow{display:grid;grid-template-columns:1fr 34px 1fr 34px 1fr;align-items:stretch;gap:0}
+@media(max-width:900px){.flow{grid-template-columns:1fr}.arrow{transform:rotate(90deg);height:30px}}
+.layer{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--navy);border-radius:6px;padding:14px}
+.layer.p{border-top-color:var(--green)}.layer.o{border-top-color:#2a6fb0}
+.layer h2{margin:0 0 2px;font-size:16px;color:var(--navy)}
+.node{border:1px solid var(--line);border-radius:4px;padding:9px 11px;margin-top:9px;background:var(--bg)}
+.node b{display:block;font-size:14px}.node span{font-size:12.5px;color:var(--mute)}
+.arrow{display:flex;align-items:center;justify-content:center}
+.arrow svg{width:26px;height:26px;stroke:var(--mute);fill:none;stroke-width:2}
+.tech{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tech span{border:1px solid var(--navy);color:var(--navy);border-radius:4px;padding:4px 11px;font-size:13px;background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:800px){.two{grid-template-columns:1fr}}
+.benefit{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid #edf0ed}
+.benefit:last-child{border:0}
+.benefit .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--greenbg);color:var(--green);font-weight:700;display:flex;align-items:center;justify-content:center}
+.benefit p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.card ul.plain{margin:6px 0 0;padding-left:18px}.card ul.plain li{margin-bottom:5px}
+.foot{color:var(--mute);font-size:12px;text-align:center;margin-top:10px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>ReCircuit: AI-Powered E-Waste Identification, Routing &amp; Recycling Platform</h1>
+  <p>Environmental Studies (EVS) project prototype. All data shown is simulated.</p>
+  <nav role="tablist" id="nav">
+    <button role="tab" aria-selected="true" data-tab="t1">Live App Prototype</button>
+    <button role="tab" aria-selected="false" data-tab="t2">System Workflow (Input → Processing → Output)</button>
+    <button role="tab" aria-selected="false" data-tab="t3">Problem &amp; Environmental Impact</button>
+  </nav>
+</header>
+
+<main>
+<!-- TAB 1 -->
+<section class="tab on" id="t1">
+ <div class="grid">
+  <div>
+   <div class="card">
+    <h2>Step 1: Describe the item</h2>
+    <p class="sub">Choose a sample device or upload a photo, then set its condition and your locality.</p>
+    <div class="presets" id="presets"></div>
+    <div class="row">
+      <div><label for="up">Or upload a device photo (mock)</label><input type="file" id="up" accept="image/*"></div>
+    </div>
+    <div class="preview" id="pv"><img id="pvimg" alt="Uploaded device preview"><span id="pvtxt"></span></div>
+    <div class="row">
+      <div><label for="cond">Device condition</label>
+        <select id="cond"><option>Working</option><option>Repairable</option><option selected>Dead / Damaged</option></select></div>
+      <div><label for="loc">Locality</label>
+        <select id="loc"><option>Bengaluru - Konanakunte</option><option>Bengaluru - Jayanagar</option><option>Bengaluru - Electronic City</option></select></div>
+    </div>
+    <div class="row"><div><button class="btn" id="go" disabled>Analyze E-Waste Item</button> <span class="sub" id="hint">Select a device to begin.</span></div></div>
+   </div>
+
+   <div class="card scan" id="scan">
+    <h2>Step 2: AI analysis</h2>
+    <div class="scanbox"><span id="scanlbl">Scanning image</span><i></i></div>
+    <div class="stage" data-s="0"><span class="dot"></span>Computer vision: device classification</div>
+    <div class="stage" data-s="1"><span class="dot"></span>Hazard detection: lead, mercury, cadmium, lithium-ion</div>
+    <div class="stage" data-s="2"><span class="dot"></span>Repair-vs-recycle evaluation and material valuation</div>
+   </div>
+
+   <div class="card out" id="out">
+    <h2>Step 3: Result and action</h2>
+    <div class="kpis">
+      <div class="kpi"><small>Identified category</small><strong id="rCat"></strong></div>
+      <div class="kpi"><small>Confidence</small><strong id="rConf"></strong><div class="bar"><div id="rBar"></div></div></div>
+      <div class="kpi"><small>Estimated buyback credit</small><strong id="rCredit"></strong></div>
+    </div>
+    <h3>Toxicity and hazard alert</h3>
+    <div id="rHaz"></div>
+    <h3>Decision recommendation</h3>
+    <div class="decision" id="rDec"></div>
+    <h3>Recoverable materials and value</h3>
+    <table><thead><tr><th>Material</th><th class="r">Est. recoverable</th><th class="r">Value (₹)</th></tr></thead><tbody id="rMat"></tbody></table>
+    <h3>Nearest CPCB-authorized recycler</h3>
+    <div class="decision" id="rRec"></div>
+    <div class="row"><div><button class="btn alt" id="pick">Schedule Doorstep Pickup</button></div></div>
+    <div class="epr" id="epr"></div>
+   </div>
+  </div>
+
+  <aside>
+   <div class="card">
+    <h2>IoT smart e-waste bin monitor</h2>
+    <p class="sub">Ultrasonic fill sensors, load cells and temperature probes report every few seconds. The line on each bar marks 80% capacity.</p>
+    <div id="bins"></div>
+    <h3>GIS route optimization</h3>
+    <div class="route" id="route"></div>
+    <div class="row"><div><button class="btn alt" id="fill">Simulate bin filling</button></div></div>
+   </div>
+  </aside>
+ </div>
+</section>
+
+<!-- TAB 2 -->
+<section class="tab" id="t2">
+ <div class="card">
+  <h2>System architecture</h2>
+  <p class="sub">Data enters from the user and the sensors, is processed in the cloud, and returns as actions and records.</p>
+  <div class="flow">
+   <div class="layer"><h2>Input layer</h2><span class="sub">What the system receives</span>
+     <div class="node"><b>Device and PCB images</b><span>Captured by the user's smartphone camera</span></div>
+     <div class="node"><b>User metadata</b><span>Category, brand, age and condition</span></div>
+     <div class="node"><b>IoT smart bin telemetry</b><span>Ultrasonic fill level, weight and temperature</span></div>
+     <div class="node"><b>GPS and CPCB recycler directory</b><span>User location and authorized facilities</span></div>
+   </div>
+   <div class="arrow"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></div>
+   <div class="layer p"><h2>Processing layer</h2><span class="sub">What the platform decides</span>
+     <div class="node"><b>Computer vision classifier</b><span>Identifies device type and visible hazards such as a swollen battery</span></div>
+     <div class="node"><b>Material valuation engine</b><span>Estimates recoverable copper, gold, cobalt and lithium</span></div>
+     <div class="node"><b>Repair-vs-recycle logic</b><span>Compares condition, age and repair cost against scrap value</span></div>
+     <div class="node"><b>GIS route optimization</b><span>Dispatches a truck only for bins above 80% fill</span></div>
+   </div>
+   <div class="arrow"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></div>
+   <div class="layer o"><h2>Output layer</h2><span class="sub">What the user and the authorities receive</span>
+     <div class="node"><b>Toxicity and handling alert</b><span>Plain safety steps for the specific item</span></div>
+     <div class="node"><b>Instant recycle credit quote</b><span>Estimated buyback value in ₹</span></div>
+     <div class="node"><b>Drop-off and pickup routing</b><span>Nearest authorized recycler or a scheduled collection</span></div>
+     <div class="node"><b>Digital EPR and audit log</b><span>Tracking ID and material record for compliance</span></div>
+   </div>
+  </div>
+ </div>
+ <div class="card">
+  <h2>Technology stack</h2>
+  <div class="tech"><span>AI</span><span>Machine Learning</span><span>Computer Vision</span><span>IoT</span><span>Sensors</span><span>GIS</span><span>Cloud Computing</span><span>Data Analytics</span><span>Mobile &amp; Web App</span></div>
+ </div>
+ <div class="card">
+  <h2>How the pieces connect</h2>
+  <ul class="plain">
+   <li>The camera image and the user's inputs feed the classifier, which returns a device type and a hazard list.</li>
+   <li>The valuation engine multiplies typical material content by current scrap rates to produce the credit quote.</li>
+   <li>The decision logic sends working or repairable items to refurbishment first, and everything else to certified recycling.</li>
+   <li>Bin sensors stream fill data to the cloud; the GIS module plans a pickup route only when a bin passes 80%.</li>
+   <li>Every pickup creates a digital EPR record so material flow can be audited from household to recycler.</li>
+  </ul>
+ </div>
+</section>
+
+<!-- TAB 3 -->
+<section class="tab" id="t3">
+ <div class="two">
+  <div class="card"><h2>The problem</h2>
+   <ul class="plain">
+    <li>Most household e-waste is stored, sold to informal scrap dealers or thrown out with general waste.</li>
+    <li>Informal workers recover metals with acid baths and by burning cables and circuit boards in the open.</li>
+    <li>Lead, mercury and cadmium leach out of dumped devices into soil and water.</li>
+    <li>Few people know where an authorized recycler is, or what their old device is worth.</li>
+   </ul></div>
+  <div class="card"><h2>Why it matters</h2>
+   <ul class="plain">
+    <li>Heavy metals contaminate soil and groundwater, and enter the food chain.</li>
+    <li>Burning plastics and cables releases dioxins and furans, which are carcinogenic.</li>
+    <li>Damaged lithium-ion batteries can swell, overheat and start fires in bins and trucks.</li>
+    <li>Gold, copper, cobalt and rare-earth metals are finite; discarding them means mining more.</li>
+   </ul></div>
+ </div>
+ <div class="card"><h2>Expected environmental benefits</h2>
+  <div class="benefit"><div class="n">1</div><div><b>Preventing soil and groundwater contamination</b><p>Items reach authorized facilities with controlled processing, so heavy metals stay out of landfills and drains.</p></div></div>
+  <div class="benefit"><div class="n">2</div><div><b>Eliminating informal toxic burning</b><p>A fair, instant credit makes the formal route more attractive than selling to open-air burners.</p></div></div>
+  <div class="benefit"><div class="n">3</div><div><b>Recovering precious and rare-earth metals</b><p>Gold, copper, cobalt and lithium return to the supply chain, reducing demand for new mining.</p></div></div>
+  <div class="benefit"><div class="n">4</div><div><b>Lowering collection vehicle emissions</b><p>IoT-triggered GIS routing sends trucks only to bins that are nearly full, which cuts empty trips and fuel use.</p></div></div>
+  <div class="benefit"><div class="n">5</div><div><b>Extending device lifespans</b><p>Repair-first screening diverts working and repairable devices to refurbishment before they become waste.</p></div></div>
+ </div>
+ <div class="foot">Prototype for academic demonstration. Prices, distances and sensor values are sample data.</div>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+// Tabs
+$$('#nav button').forEach(b=>b.onclick=()=>{
+  $$('#nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  $$('.tab').forEach(t=>t.classList.toggle('on',t.id===b.dataset.tab));
+});
+
+// Sample data. g = grams recoverable per item; rate = ₹ per gram (indicative)
+const RATE={Copper:0.75,Gold:5200,Cobalt:2.8,Lithium:1.4,Aluminium:0.17,Silver:75,Steel:0.03};
+const icons={
+ phone:'<svg viewBox="0 0 40 40"><rect x="12" y="4" width="16" height="32" rx="3"/><path d="M18 31h4"/></svg>',
+ pcb:'<svg viewBox="0 0 40 40"><rect x="5" y="7" width="30" height="26" rx="2"/><rect x="13" y="14" width="12" height="12"/><path d="M9 12h4M27 12h4M9 28h6M26 28h5"/></svg>',
+ mon:'<svg viewBox="0 0 40 40"><rect x="4" y="6" width="32" height="22" rx="2"/><path d="M15 34h10M20 28v6"/></svg>',
+ rtr:'<svg viewBox="0 0 40 40"><rect x="5" y="22" width="30" height="9" rx="2"/><path d="M12 22L9 8M28 22l3-14M20 26h.1M26 26h.1"/></svg>'};
+const PRESETS=[
+ {id:'phone',icon:'phone',name:'Old Smartphone with Swollen Lithium Battery',desc:'Back cover bulging, will not charge',
+  cat:'Smartphone (Li-ion battery, bulging)',conf:96.4,
+  haz:[['Lithium-Ion','b-red'],['Cadmium traces','b-amb'],['Lead solder','b-amb']],sev:'high',
+  handle:['Do not press, puncture or charge the device.','Store in a non-flammable container with sand or cloth, away from heat.','Do not put it in household waste or a regular bin.','Hand over only to an authorized recycler.'],
+  mats:{Copper:12,Gold:0.03,Cobalt:6,Lithium:1.8,Silver:0.2}, unsafeBattery:true},
+ {id:'pcb',icon:'pcb',name:'Broken Laptop Motherboard / PCB',desc:'Cracked board, burnt VRM area',
+  cat:'Laptop motherboard (PCB)',conf:93.1,
+  haz:[['Lead solder','b-red'],['Brominated flame retardants','b-amb'],['Cadmium traces','b-amb']],sev:'med',
+  handle:['Handle by the edges with gloves; avoid inhaling dust.','Do not burn or soak in acid to extract metal.','Keep the CMOS coin cell separate.','Package in a rigid box to avoid cracks.'],
+  mats:{Copper:45,Gold:0.25,Silver:0.9,Aluminium:30,Cobalt:0}},
+ {id:'mon',icon:'mon',name:'Non-Working CRT/LCD Monitor',desc:'No display, power fault',
+  cat:'Display monitor (CRT/LCD)',conf:91.7,
+  haz:[['Lead glass (CRT)','b-red'],['Mercury (CCFL backlight)','b-red'],['Phosphor coatings','b-amb']],sev:'high',
+  handle:['Do not break the glass or backlight tube.','Lift with two hands and keep upright; do not stack.','If the screen cracks, ventilate the room and avoid touching the powder.','Only authorized recyclers should dismantle displays.'],
+  mats:{Copper:150,Aluminium:120,Steel:600,Gold:0.05,Lithium:0}},
+ {id:'rtr',icon:'rtr',name:'Used Wired Router & Cables',desc:'Old broadband router, power adapter, LAN cables',
+  cat:'Networking equipment and cables',conf:94.8,
+  haz:[['PVC cable sheathing','b-amb'],['Lead solder','b-amb']],sev:'low',
+  handle:['Do not burn cable insulation to expose copper.','Bundle cables and keep the adapter with the router.','Wipe saved Wi-Fi credentials by factory reset first.'],
+  mats:{Copper:220,Gold:0.02,Aluminium:25,Steel:40}}
+];
+const RECYCLERS={
+ 'Bengaluru - Konanakunte':{name:'GreenLoop E-Waste Hub (CPCB-authorized)',dist:'2.4 km',addr:'Kanakapura Road, near Konanakunte Cross'},
+ 'Bengaluru - Jayanagar':{name:'EcoCycle Recyclers Pvt. Ltd. (CPCB-authorized)',dist:'1.8 km',addr:'4th Block, Jayanagar'},
+ 'Bengaluru - Electronic City':{name:'MetaRecover Technologies (CPCB-authorized)',dist:'3.1 km',addr:'Phase 1, Electronic City'}};
+
+let sel=null, custom=null, lastRes=null;
+const pc=$('#presets');
+PRESETS.forEach(p=>{
+ const b=document.createElement('button');b.className='preset';b.setAttribute('aria-pressed','false');
+ b.innerHTML=icons[p.icon]+'<div><b>'+p.name+'</b><span>'+p.desc+'</span></div>';
+ b.onclick=()=>{sel=p;custom=null;$('#pv').style.display='none';$('#up').value='';mark(b)};
+ pc.appendChild(b);
+});
+function mark(btn){$$('.preset').forEach(x=>x.setAttribute('aria-pressed',x===btn));$('#go').disabled=false;$('#hint').textContent='Ready to analyze.';}
+$('#up').onchange=e=>{
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  $('#pvimg').src=r.result;$('#pv').style.display='flex';$('#pvtxt').textContent=f.name+' (mock classification will be used)';
+  const h=[...f.name].reduce((a,c)=>a+c.charCodeAt(0),0);
+  sel=PRESETS[h%PRESETS.length];custom=f.name;
+  $$('.preset').forEach(x=>x.setAttribute('aria-pressed','false'));
+  $('#go').disabled=false;$('#hint').textContent='Ready to analyze uploaded image.';
+ };r.readAsDataURL(f);
+};
+
+// Analysis
+$('#go').onclick=()=>{
+ if(!sel)return;
+ $('#out').style.display='none';$('#epr').style.display='none';
+ $('#scan').style.display='block';$('#go').disabled=true;
+ const st=$$('.stage');st.forEach(s=>s.className='stage');
+ const lbl=['Scanning image: segmenting device regions','Screening for hazardous materials','Evaluating repair value and scrap value'];
+ let i=0;
+ const step=()=>{
+  if(i>0)st[i-1].className='stage done';
+  if(i<3){st[i].className='stage run';$('#scanlbl').textContent=lbl[i];i++;setTimeout(step,1000);}
+  else{$('#scanlbl').textContent='Analysis complete';setTimeout(show,350);}
+ };step();
+};
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+function show(){
+ const p=sel,cond=$('#cond').value,loc=$('#loc').value;
+ // condition factor: working/repairable devices lose scrap value if recycled but are diverted
+ const mf=cond==='Dead / Damaged'?1:(cond==='Repairable'?0.85:0.7);
+ let rows='',total=0;
+ for(const k in p.mats){const g=p.mats[k]*mf;if(!g)continue;const v=g*RATE[k];total+=v;
+  rows+='<tr><td>'+k+'</td><td class="r">'+(g<1?g.toFixed(2):g.toFixed(0))+' g</td><td class="r">'+inr(v)+'</td></tr>';}
+ rows+='<tr><td><b>Total</b></td><td></td><td class="r"><b>'+inr(total)+'</b></td></tr>';
+ let dec,tag;
+ const unsafe=p.unsafeBattery;
+ if(cond==='Working'&&!unsafe){tag='<span class="badge b-grn">Refurbish / Reuse</span>';dec=tag+'<br>The device is in working order. Resale, donation or a certified refurbisher keeps it in use and avoids new manufacturing. Recycling value shown is only a fallback.';}
+ else if(cond==='Repairable'&&!unsafe){tag='<span class="badge b-grn">Repair first</span>';dec=tag+'<br>The fault looks repairable. A repair check is recommended before scrapping. If repair costs more than about 60% of resale value, proceed to certified material recycling.';}
+ else{tag='<span class="badge b-blu">Certified material recycling</span>';dec=tag+'<br>'+(unsafe?'The battery damage makes reuse unsafe regardless of the stated condition. ':'The device is beyond economic repair. ')+'Route it to an authorized recycler so metals are recovered and hazards are contained.';}
+ $('#rCat').textContent=p.cat;
+ $('#rConf').textContent=(p.conf-(custom?1.6:0)).toFixed(1)+'%';
+ $('#rBar').style.width=(p.conf-(custom?1.6:0))+'%';
+ $('#rCredit').textContent=inr(total);
+ const sevTxt={high:'High hazard',med:'Moderate hazard',low:'Low hazard'}[p.sev];
+ const cls=p.sev==='low'?'alert ok':'alert';
+ $('#rHaz').innerHTML='<div>'+p.haz.map(h=>'<span class="badge '+h[1]+'">'+h[0]+'</span>').join('')+'</div>'+
+   '<div class="'+cls+'"><b>'+sevTxt+'. Safe handling:</b><ul>'+p.handle.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>';
+ $('#rDec').innerHTML=dec;
+ $('#rMat').innerHTML=rows;
+ const r=RECYCLERS[loc];
+ $('#rRec').innerHTML='<b>'+r.name+'</b><br>'+r.addr+' · <b>'+r.dist+'</b> from '+loc.replace('Bengaluru - ','');
+ lastRes={p,loc,total,r};
+ $('#scan').style.display='none';$('#out').style.display='block';
+ $('#pick').disabled=false;$('#pick').textContent='Schedule Doorstep Pickup';
+ $('#go').disabled=false;
+ $('#out').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('#pick').onclick=()=>{
+ if(!lastRes)return;
+ const d=new Date();d.setDate(d.getDate()+1);
+ const id='EPR-KA-'+d.getFullYear()+'-'+String(Math.floor(Math.random()*900000)+100000);
+ const slot=['9:00 – 11:00 AM','11:00 AM – 1:00 PM','2:00 – 4:00 PM'][Math.floor(Math.random()*3)];
+ const e=$('#epr');
+ e.innerHTML='<b>Pickup scheduled</b><br>Digital EPR Tracking ID: <code>'+id+'</code><br>'+
+  'Pickup: '+d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short',year:'numeric'})+', '+slot+'<br>'+
+  'Collected by: '+lastRes.r.name+'<br>Item: '+lastRes.p.cat+' · Credit on weighing: '+inr(lastRes.total)+
+  '<br><span class="sub">The record logs the item, weight and recycler so the material can be audited end to end.</span>';
+ e.style.display='block';$('#pick').disabled=true;$('#pick').textContent='Pickup scheduled';
+};
+
+// IoT bins
+const bins=[
+ {n:'Hostel Block A, Konanakunte',fill:62,kg:18.4,t:31},
+ {n:'Apartment Complex, Jayanagar',fill:78,kg:24.1,t:33},
+ {n:'Tech Park Lobby, Electronic City',fill:41,kg:11.7,t:30}];
+function renderBins(){
+ $('#bins').innerHTML=bins.map(b=>{
+  const hot=b.fill>=80;
+  const ts=b.t>=45?'Overheating':(b.t>=38?'Warm':'Normal');
+  return '<div class="bin'+(hot?' hot':'')+'"><div class="top"><b>'+b.n+'</b><span class="badge '+(hot?'b-red':'b-grn')+'" style="margin:0">'+(hot?'Pickup triggered':'Monitoring')+'</span></div>'+
+   '<div class="bar" style="margin:8px 0 2px"><div style="width:'+Math.min(100,b.fill)+'%"></div></div>'+
+   '<div class="meta"><span>Fill <b>'+Math.round(b.fill)+'%</b></span><span>Weight <b>'+b.kg.toFixed(1)+' kg</b></span><span>Temp <b>'+Math.round(b.t)+'°C</b> ('+ts+')</span></div></div>';
+ }).join('');
+ const due=bins.filter(b=>b.fill>=80);
+ $('#route').innerHTML=due.length
+  ?'<b>Optimized route ('+due.length+' stop'+(due.length>1?'s':'')+'):</b> Depot → '+due.map(b=>b.n.split(',')[0]).join(' → ')+' → Recycler.<br>Skipped: '+(bins.length-due.length)+' bin'+(bins.length-due.length!==1?'s':'')+' below 80%.<br><button class="btn" style="margin-top:8px;padding:6px 12px" id="dispatch">Dispatch truck</button>'
+  :'No bin has crossed 80%. No truck dispatched, so no fuel is used.';
+ const d=$('#dispatch');if(d)d.onclick=()=>{due.forEach(b=>{b.fill=4+Math.random()*4;b.kg=0.5;b.t=29});renderBins();};
+}
+function tick(){bins.forEach(b=>{b.fill=Math.min(99,b.fill+Math.random()*1.2);b.kg+=Math.random()*0.35;b.t=Math.max(28,Math.min(40,b.t+(Math.random()-0.5)*1.2));});renderBins();}
+$('#fill').onclick=()=>{bins.forEach(b=>{b.fill=Math.min(99,b.fill+8+Math.random()*10);b.kg+=2.5;});renderBins();};
+renderBins();setInterval(tick,3500);
+</script>
+</body>
+</html>
